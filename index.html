@@ -171,6 +171,17 @@ details.refs[open] summary{margin-bottom:8px}
 .ab-data{font:12px/1 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.28em;color:var(--muted);margin-bottom:18px;text-transform:uppercase}
 .ab-btn{width:100%;border:1px solid var(--line2);border-radius:999px;background:var(--btn);color:var(--btn-ink);font:400 22px/1 "Instrument Serif",var(--serif);padding:17px 16px}
 .ab-sub{font:11px/1 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--muted);margin-top:16px}
+#abertura.login .ab-campo{bottom:calc(330px + var(--safe-b))}
+#abertura.login .ab-nome{top:34%}
+#abertura.login.senha .ab-campo{bottom:calc(410px + var(--safe-b))}
+#abLogin .gbtn{margin-bottom:4px}
+.ab-ou{font:11px/1 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.28em;color:var(--muted);margin:14px 0;text-transform:uppercase}
+.ab-link{background:none;border:0;color:var(--accent-ink);font:400 17px/1.3 "Instrument Serif",var(--serif);padding:6px 8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
+.ab-demo{color:var(--muted);font-size:15px;margin-top:10px}
+.ab-campo-in{width:100%;background:var(--raised);border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin:8px 0}
+.ab-campo-in.oculto{-webkit-text-security:disc}
+.ab-btn.ab-sm{font-size:19px;padding:13px 16px}
+.ab-erro{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
 .ab-ver{position:absolute;right:20px;bottom:calc(10px + var(--safe-b));font:10px/1 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--muted);opacity:.7;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#abertura{transition:none}}
 .gbtn{min-height:44px;display:flex;justify-content:center}
@@ -185,7 +196,17 @@ details.refs[open] summary{margin-bottom:8px}
   <svg class="ab-fios" id="abFios" aria-hidden="true"></svg>
   <div class="ab-veu"></div>
   <div class="ab-nome"><div class="e">Entre</div><div class="l">linhas</div></div>
-  <div class="ab-pe"><div class="ab-data" id="abData"></div><button class="ab-btn" id="abBtn">Entrar</button><div class="ab-sub" id="abSub">&nbsp;</div></div>
+  <div class="ab-pe"><div class="ab-data" id="abData"></div>
+    <div id="abLogin" hidden>
+      <input type="url" id="abApi" class="ab-campo-in" placeholder="Endereço do App da Web (…/exec)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" hidden>
+      <div id="gBtnAb" class="gbtn" aria-label="Entrar com Google"></div>
+      <div class="ab-ou">ou</div>
+      <button class="ab-link" id="abSenhaBtn" type="button">Entrar com a senha do app</button>
+      <div id="abSenha" hidden><input type="text" id="abSenhaIn" class="ab-campo-in oculto" placeholder="Senha do app (TOKEN_APP)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true"><button class="ab-btn ab-sm" id="abSenhaOk" type="button">Entrar</button></div>
+      <div class="ab-erro" id="abErro" role="alert"></div>
+      <button class="ab-link ab-demo" id="abDemo" type="button">Ver demonstração</button>
+    </div>
+    <button class="ab-btn" id="abBtn">Entrar</button><div class="ab-sub" id="abSub">&nbsp;</div></div>
   <div class="ab-ver" id="abVer"></div>
 </div>
 <header class="top"><h1 id="titulo">Hoje</h1><button class="iconbtn" data-a="recarregar" aria-label="Atualizar">↻</button></header>
@@ -210,6 +231,7 @@ const CONFIG = {
   nomeApp: 'Entrelinhas Homolog',
   onesignalAppId: '', // público, pode ficar no código
   externalId: 'fernando',                             // o mesmo usado no Apps Script (avisarNoApp)
+  apiPadrao: 'https://script.google.com/macros/s/AKfycbztR7QRQWIZ9hpq268dB5tZEVlw2wrgoVrhN1cALaZxjARH7eZIHM4pVIdqJUfDtCYU2A/exec',                                       // endereço /exec já conhecido (o build da homologação preenche); vazio = o app pede o endereço
   googleClientId: '466942204453-uel019hpi8k3117r4l1d68s6b2lcsiel.apps.googleusercontent.com',   // login Google (D47): ID do cliente OAuth, público; o mesmo da propriedade GOOGLE_CLIENT_ID
   tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js' // leitura de texto no aparelho (gratuita)
 };
@@ -634,7 +656,7 @@ function telaMais() {
       ${S.cfg.tipo === 'google' && S.cfg.usuario ? `<div class="meta">Conta Google: ${esc(S.cfg.usuario.email)}${S.cfg.expira ? ' · sessão até ' + esc(S.cfg.expira.split('-').reverse().join('/')) : ''}</div><div class="sp"></div><button class="btn sm ghost" data-a="sair">Sair</button>` : ''}
       ${S.erroConexao ? `<div class="erro-cx">${esc(S.erroConexao)}</div><div class="sp"></div>${S.cfg.tipo === 'google' && /Sessão expirada/.test(S.erroConexao) ? '<button class="btn sm" data-a="editarCfg">Entrar com Google de novo</button>' : '<button class="btn sm" data-a="recarregar">Tentar de novo</button>'}` : ''}` : `
     <label class="l">Endereço do App da Web (Apps Script)</label>
-    <input type="url" id="cfgApi" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(S.cfg.api)}">
+    <input type="url" id="cfgApi" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(S.cfg.api || CONFIG.apiPadrao)}">
     ${googleAtivo() ? `<div class="sp"></div><div id="gBtn" class="gbtn" aria-label="Entrar com Google"></div>
     <div class="meta">Entre com a conta Google liberada no script. A sessão vale 30 dias neste aparelho.</div>
     <details class="reserva"><summary class="meta">Usar o token (reserva)</summary>` : ''}
@@ -662,16 +684,17 @@ function carregarGis() {
     s.onload = () => ok(); s.onerror = () => { gisPromessa = null; falha(new Error('gis')); }; document.head.appendChild(s);
   });
 }
-async function montarGoogle() {
-  const el = $('#gBtn'); if (!el || el.dataset.ok) return; el.dataset.ok = '1';
-  try { await carregarGis(); } catch (e) { el.innerHTML = '<div class="erro-cx">Não consegui carregar o login do Google. Confira a internet ou use o token abaixo.</div>'; return; }
+let gisIniciado = false;
+async function montarGoogle(id) {
+  const el = document.getElementById(id); if (!el || el.dataset.ok) return; el.dataset.ok = '1';
+  try { await carregarGis(); } catch (e) { el.innerHTML = '<div class="erro-cx">Não consegui carregar o login do Google. Confira a internet ou use a senha do app.</div>'; return; }
   if (!document.body.contains(el)) return;
-  google.accounts.id.initialize({ client_id: CONFIG.googleClientId, callback: r => entrarGoogle(r.credential), auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' });
+  if (!gisIniciado) { gisIniciado = true; google.accounts.id.initialize({ client_id: CONFIG.googleClientId, callback: r => entrarGoogle(r.credential), auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); }
   google.accounts.id.renderButton(el, { type: 'standard', theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', locale: 'pt-BR', width: Math.min(320, el.clientWidth || 300) });
 }
 async function entrarGoogle(credencial) {
   try {
-    const api = limparApi($('#cfgApi')?.value || S.cfg.api);
+    const api = apiAtual();
     if (!api) throw new Error('preencha antes o endereço do App da Web');
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(api)) throw new Error('o endereço precisa começar com https://script.google.com/ e terminar em /exec');
     toast('Entrando…');
@@ -680,8 +703,9 @@ async function entrarGoogle(credencial) {
     if (!r.ok || j.ok === false || !j.sessao) throw new Error(j.texto || ('HTTP ' + r.status));
     S.cfg = { api, token: j.sessao, tipo: 'google', usuario: j.usuario || {}, expira: j.expira || '' };
     store.set('cfg', S.cfg); store.set('dados', null); S.editCfg = false;
+    if ($('#abertura')) fecharAbertura();
     await carregar();
-  } catch (e) { toast('Não entrou: ' + e.message, 6000); }
+  } catch (e) { toast('Não entrou: ' + e.message, 6000); if ($('#abErro')) $('#abErro').textContent = 'Não entrou: ' + e.message; }
 }
 
 /* ===== Painéis (bottom sheet) ===== */
@@ -1102,7 +1126,7 @@ function render() {
   const telas = { hoje: telaHoje, biblioteca: telaBiblioteca, trechos: telaTrechos, tags: telaTags, mais: telaMais };
   $('#app').innerHTML = banner + telas[aba]();
   if (!S._abMontada && $('#abertura')) { S._abMontada = true; montarAbertura(); }
-  if ($('#gBtn')) montarGoogle();
+  if ($('#gBtn')) montarGoogle('gBtn');
 }
 
 /* ===== Abertura: campo de tags do acervo; as tags da nota do dia acendem e se ligam ===== */
@@ -1110,6 +1134,7 @@ function semente(txt) { let h = 2166136261; for (const c of txt) { h ^= c.charCo
 function notaDoDia() { const l = H().filter(n => String(n.id || '').startsWith('d-')); const h = l.find(n => n.data === hoje()); return { nota: h || l[l.length - 1] || null, eHoje: !!h, total: l.length }; }
 function montarAbertura() {
   const ab = $('#abertura'); if (!ab || ab.classList.contains('sai') || !S.dados) return;
+  telaLogin();
   const { nota, eHoje, total } = notaDoDia(), rnd = semente(hoje());
   const dt = new Date(hoje() + 'T12:00:00');
   $('#abData').textContent = dt.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'America/Sao_Paulo' }).replace('-feira', '') + ' · ' + dt.getDate() + ' · ' + dt.toLocaleDateString('pt-BR', { month: 'long' });
@@ -1158,7 +1183,7 @@ function montarAbertura() {
   });
 }
 /** aberto pelo aviso de nota nova: a abertura aparece, o fio termina e o app entra sozinho na nota */
-function entrarSozinho(ms) { if (S._auto) return; S._auto = setTimeout(() => { S.notaId = null; fecharAbertura(); }, ms); }
+function entrarSozinho(ms) { if (S._auto || precisaLogin()) return; S._auto = setTimeout(() => { S.notaId = null; fecharAbertura(); }, ms); }
 function fecharAbertura() {
   const ab = $('#abertura'); if (!ab) return;
   ab.classList.add('sai'); try { sessionStorage.setItem('homolog_ab_vista', '1'); } catch (e) {}
@@ -1166,8 +1191,41 @@ function fecharAbertura() {
 }
 $('#abBtn').addEventListener('click', fecharAbertura);
 $('#abVer').textContent = 'v' + VERSAO;
+/* ===== Login na abertura (D47): sem conexão, a abertura é a tela de entrada ===== */
+const precisaLogin = () => !S.cfg.token;
+const apiAtual = () => limparApi($('#cfgApi')?.value || ($('#abApi') && !$('#abApi').hidden ? $('#abApi').value : '') || S.cfg.api || CONFIG.apiPadrao);
+function telaLogin() {
+  const ab = $('#abertura'); if (!ab) return;
+  const login = precisaLogin();
+  ab.classList.toggle('login', login);
+  $('#abLogin').hidden = !login; $('#abBtn').hidden = login; $('#abSub').hidden = login;
+  if (!login) return;
+  $('#abApi').hidden = !!(S.cfg.api || CONFIG.apiPadrao);
+  if (googleAtivo()) montarGoogle('gBtnAb'); else { $('#gBtnAb').hidden = true; $('.ab-ou').hidden = true; $('#abSenha').hidden = false; $('#abSenhaBtn').hidden = true; }
+}
+$('#abSenhaBtn').addEventListener('click', () => { $('#abertura')?.classList.add('senha'); montarAbertura(); $('#abSenha').hidden = false; $('#abSenhaBtn').hidden = true; $('#abSenhaIn').focus(); });
+$('#abDemo').addEventListener('click', fecharAbertura);
+async function entrarSenha() {
+  const b = $('#abSenhaOk'), erro = $('#abErro'); erro.textContent = '';
+  const api = apiAtual(), token = $('#abSenhaIn').value.trim();
+  try {
+    if (!api) throw new Error('preencha o endereço do App da Web');
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(api)) throw new Error('o endereço precisa começar com https://script.google.com/ e terminar em /exec');
+    if (!token) throw new Error('digite a senha do app');
+    b.disabled = true; b.textContent = 'Entrando…';
+    let j; try { j = await fetch(`${api}?rota=dados&t=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(r => r.json()); }
+    catch (e) { throw new Error('sem resposta do endereço. Confira a internet e o endereço.'); }
+    if (j.erro || !Array.isArray(j.acervo)) throw new Error(j.erro ? 'senha não confere' : 'o endereço não respondeu com os dados');
+    S.cfg = { api, token }; store.set('cfg', S.cfg); store.set('dados', null); S.editCfg = false;
+    fecharAbertura(); await carregar();
+  } catch (e) { erro.textContent = 'Não entrou: ' + e.message; }
+  finally { b.disabled = false; b.textContent = 'Entrar'; }
+}
+$('#abSenhaOk').addEventListener('click', entrarSenha);
+$('#abSenhaIn').addEventListener('keydown', e => { if (e.key === 'Enter') entrarSenha(); });
 let abVista = false; try { abVista = sessionStorage.getItem('homolog_ab_vista') === '1'; } catch (e) {}
-if (abVista) $('#abertura').remove();
+if (abVista && !precisaLogin()) $('#abertura').remove();
+else telaLogin();
 window.addEventListener('resize', () => montarAbertura());
 
 /* ===== Início ===== */
