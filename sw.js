@@ -1,8 +1,8 @@
 /* Service worker do app Entrelinhas: só funcionamento offline (sem notificações desde a v1.22, D49) */
 
-const CACHE = 'homolog-entrelinhas-v29';
-// O cache dos modelos de leitura (D52) fica entre as versões, para não baixar de novo cerca de 15 MB a cada atualização.
-const manter = k => k === CACHE || k.endsWith('entrelinhas-ocr-v1');
+const CACHE = 'homolog-entrelinhas-v30';
+// v1.25: a leitura volta ao Tesseract (D52 revertida); o cache antigo dos modelos de leitura (cerca de 15 MB) é apagado como os outros.
+const manter = k => k === CACHE;
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
