@@ -1,6 +1,6 @@
 /* Service worker do app Entrelinhas: só funcionamento offline (sem notificações desde a v1.22, D49) */
 
-const CACHE = 'homolog-entrelinhas-v26';
+const CACHE = 'homolog-entrelinhas-v29';
 // O cache dos modelos de leitura (D52) fica entre as versões, para não baixar de novo cerca de 15 MB a cada atualização.
 const manter = k => k === CACHE || k.endsWith('entrelinhas-ocr-v1');
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
